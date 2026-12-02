@@ -80,6 +80,6 @@ test('account profile markup is escaped and unavailable images have an initial f
 test('Windows receives direct download links and Windows copy without Mac hints', () => {
   const page = renderLanding(catalog, undefined, null, 'Windows');
   assert.equal(page.match(/Download Minaco Desktop for Windows/g)?.length,2);
-  assert.equal(page.match(/href="\/api\/download"/g)?.length,3);
+  assert.equal(page.match(/href="\/api\/download\?platform=win32-x64"/g)?.length,3);
   assert.doesNotMatch(page,/Intel Mac download|Windows and Linux builds are not currently offered/);
 });

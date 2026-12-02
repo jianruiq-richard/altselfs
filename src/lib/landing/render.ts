@@ -33,6 +33,6 @@ export function renderLanding(source: MinacoProductCatalog, clarityProjectId = p
     .replace('© 2026 Minaco. Think with you. Act for you.', '© 2026 Astromar Limited. Minaco Desktop · Think with you. Act for you.')
     .replaceAll('in one Mac workspace', 'in one desktop workspace')
     .replaceAll('on your Mac', 'on your computer')
-    .replaceAll('href="/api/download"', os === 'other' ? 'href="/download"' : 'href="/api/download"')
+    .replaceAll('href="/api/download"', os === 'other' ? 'href="/download"' : os === 'Windows' ? 'href="/api/download?platform=win32-x64"' : 'href="/api/download"')
     .replace('</head>', () => homepageStructuredData(catalog) + clarityScriptTag(clarityProjectId) + landingGoogleTag() + '</head>').replace('__SERVER_RATE_ROWS__',rows).replace('__SERVER_PLANS__',plans).replace('__CATALOG_DATE__',escape(catalog.generatedAt.slice(0,10))).replace('__CATALOG_JSON__',()=>JSON.stringify(catalog).replace(/</g,'\\u003c'));
 }
