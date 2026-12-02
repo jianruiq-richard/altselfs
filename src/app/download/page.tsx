@@ -1,3 +1,5 @@
+import { headers } from 'next/headers';
+import { desktopOS } from '@/lib/desktop-download';
 import type { Metadata, Viewport } from 'next';
 import { MinacoDownloadPage } from '@/components/minaco-download-page';
 import { loadMinacoProductCatalog } from '@/lib/minaco-product-catalog';
@@ -5,8 +7,8 @@ import { loadMinacoProductCatalog } from '@/lib/minaco-product-catalog';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Download Minaco for macOS | Try for free',
-  description: 'Try Minaco for free. Download the signed Minaco Desktop app for Apple silicon or Intel Mac, then connect your Minaco account in the app.',
+  title: 'Download Minaco for Windows and macOS | Try for free',
+  description: 'Try Minaco for free. Download Minaco Desktop for Windows x64 or Mac, then connect your Minaco account in the app.',
   alternates: { canonical: '/download' },
 };
 
@@ -18,5 +20,5 @@ export default async function DownloadPage({
   searchParams: Promise<{ workspace?: string }>;
 }) {
   const [catalog, params] = await Promise.all([loadMinacoProductCatalog(), searchParams]);
-  return <MinacoDownloadPage release={catalog.release} releases={catalog.releases || (catalog.release ? [catalog.release] : [])} workspace={params.workspace?.trim() || null} />;
+  return <MinacoDownloadPage os={desktopOS(await headers())} release={catalog.release} releases={catalog.releases || (catalog.release ? [catalog.release] : [])} workspace={params.workspace?.trim() || null} />;
 }

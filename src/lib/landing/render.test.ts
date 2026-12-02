@@ -14,7 +14,7 @@ test('server renders rates safely and normalizes microUSD to credits',()=>{
 });
 test('production actions use real routes and omit simulated account views',()=>{
  const page=renderLanding(catalog);
- assert.match(page, /Use Claude Code, Codex, DeepSeek, Kimi, GLM, and other native AI agents in one Mac workspace\. Minaco carries your work context between agents\./);
+ assert.match(page, /Use Claude Code, Codex, DeepSeek, Kimi, GLM, and other native AI agents in one desktop workspace\. Minaco carries your work context between agents\./);
  assert.doesNotMatch(page, /Use Claude Code, Codex, and other native AI agents/);
  for(const path of ['/api/download','/api/download?arch=x64','/download','/sign-up?redirect_url=/get-started','/terms'])assert.ok(page.includes('href="'+path+'"'));
  const mainNav=page.match(/<nav class="mainnav"[\s\S]*?<\/nav>/)![0];
@@ -75,4 +75,11 @@ test('account profile markup is escaped and unavailable images have an initial f
  assert.match(fallback, /<span>M<\/span>/);
  assert.doesNotMatch(fallback, /javascript:alert/);
  assert.match(fallback, /My account/);
+});
+
+test('Windows receives direct download links and Windows copy without Mac hints', () => {
+  const page = renderLanding(catalog, undefined, null, 'Windows');
+  assert.equal(page.match(/Download Minaco Desktop for Windows/g)?.length,2);
+  assert.equal(page.match(/href="\/api\/download"/g)?.length,3);
+  assert.doesNotMatch(page,/Intel Mac download|Windows and Linux builds are not currently offered/);
 });

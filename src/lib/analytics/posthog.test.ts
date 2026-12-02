@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { identifyPostHogUser, normalizePostHogDistinctId, recordDesktopDownload } from './posthog.ts';
+import { identifyPostHogUser, normalizePostHogDistinctId, recordDesktopDownload } from './posthog';
 
 test('validates identifiers and sends the fixed download event', async () => {
   assert.equal(normalizePostHogDistinctId('anon-123'), 'anon-123');
@@ -29,14 +29,15 @@ test('validates identifiers and sends the fixed download event', async () => {
 test('identifies a consented anonymous browser with an opaque account ID', async () => {
   process.env.POSTHOG_PROJECT_KEY = 'phc_localtest';
   process.env.POSTHOG_HOST = 'https://analytics.test';
-  let body: Record<string, unknown> | null = null;
+  const bodies: Record<string, unknown>[] = [];
   const previousFetch = global.fetch;
   global.fetch = (async (_input, init) => {
-    body = JSON.parse(String(init?.body));
+    bodies.push(JSON.parse(String(init?.body)));
     return new Response('{}', {status:200});
   }) as typeof fetch;
   try {
     assert.equal(await identifyPostHogUser('user_123', 'anon-123'), true);
+    const body = bodies[0];
     assert.equal(body?.event, '$identify');
     assert.equal((body?.properties as Record<string, unknown>).distinct_id, 'user_123');
     assert.equal((body?.properties as Record<string, unknown>).$anon_distinct_id, 'anon-123');

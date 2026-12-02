@@ -184,15 +184,15 @@ function publicReleases(value: unknown): PublicRelease[] {
   const manifestVersion = value.version;
   const releasedAt = value.releasedAt;
   return value.assets.flatMap((asset): PublicRelease[] => {
-    if (!isRecord(asset) || !['darwin-arm64', 'darwin-x64'].includes(String(asset.platform))) return [];
+    if (!isRecord(asset) || !['darwin-arm64', 'darwin-x64', 'win32-x64'].includes(String(asset.platform))) return [];
     if (typeof asset.url !== 'string' || typeof asset.bytes !== 'number' || !Number.isFinite(asset.bytes) || asset.bytes <= 0) return [];
     if (typeof asset.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(asset.sha256)) return [];
     const url = trustedPublicUrl(asset.url);
-    if (!url.pathname.toLowerCase().endsWith('.dmg')) return [];
+    if (url.origin !== 'https://downloads.minaco.ai' || !url.pathname.startsWith('/releases/') || !url.pathname.toLowerCase().endsWith(asset.platform === 'win32-x64' ? '.exe' : '.dmg')) return [];
     return [{
       version: typeof asset.version === 'string' ? asset.version : manifestVersion,
       releasedAt,
-      platform: asset.platform as 'darwin-arm64' | 'darwin-x64',
+      platform: asset.platform as string,
       url: url.href,
       bytes: asset.bytes,
       sha256: asset.sha256,

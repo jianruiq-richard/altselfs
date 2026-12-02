@@ -5,7 +5,7 @@ document.querySelectorAll('.account-avatar img').forEach(img=>{img.addEventListe
 // Chromium exposes the Mac CPU architecture through a privacy-preserving client hint.
 // Pin direct-download links to that architecture; Safari keeps the Apple-silicon
 // default and has an explicit Intel link beside the primary hero action.
-navigator.userAgentData?.getHighEntropyValues(['architecture']).then(({architecture})=>{
+if (navigator.userAgentData?.platform === 'macOS') navigator.userAgentData?.getHighEntropyValues(['architecture']).then(({architecture})=>{
  const value=String(architecture).toLowerCase(),arch=['x86','x86_64','amd64'].includes(value)?'x64':['arm','arm64','aarch64'].includes(value)?'arm64':'';
  if(arch)document.querySelectorAll('a[href="/api/download"]').forEach(link=>{link.href='/api/download?arch='+arch});
 }).catch(()=>{});
