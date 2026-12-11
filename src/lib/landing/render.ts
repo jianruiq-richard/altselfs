@@ -1,4 +1,4 @@
-import { formatCacheWriteRate, modelRateRows } from '../model-rate-display';
+import { formatCacheWriteRate, modelAgentCompany, modelRateRows } from '../model-rate-display';
 import { landingGoogleTag } from '../analytics/google-tag';
 import { clarityScriptTag } from '../analytics/clarity';
 import type { MinacoProductCatalog } from '../minaco-product-catalog';
@@ -11,7 +11,7 @@ export function renderLanding(source: MinacoProductCatalog, clarityProjectId = p
   const catalog = {...source, models: source.models.flatMap(modelRateRows).map(m => m.unit === 'microUSD' ? {...m, input:m.input/1000,cachedInput:m.cachedInput/1000,output:m.output/1000,...(m.cacheWrite === undefined ? {} : {cacheWrite:m.cacheWrite/1000}),...(m.cacheWrite1h === undefined ? {} : {cacheWrite1h:m.cacheWrite1h/1000}),unit:'credits' as const} : m)};
   const names = Object.fromEntries(catalog.agents.map(a => [a.id,a.name]));
   const number = (n:number) => n.toLocaleString('en-US',{maximumFractionDigits:3});
-  const rows = catalog.models.slice(0,8).map(m => `<tr><td><strong>${escape(m.label)}</strong><small>${escape(m.model)}</small>${m.pricingNote ? `<small>${escape(m.pricingNote)}</small>` : ''}</td><td>${escape(m.engines.map(e=>names[e]||e).join(', '))}</td><td>${number(m.input)}</td><td>${number(m.cachedInput)}</td><td>${formatCacheWriteRate(m)}</td><td>${number(m.output)}</td></tr>`).join('');
+  const rows = catalog.models.slice(0,8).map(m => `<tr><td><strong>${escape(m.label)}</strong><small>${escape(modelAgentCompany(m, catalog.agents))}</small></td><td>${escape(m.engines.map(e=>names[e]||e).join(', '))}</td><td>${number(m.input)}</td><td>${number(m.cachedInput)}</td><td>${formatCacheWriteRate(m)}</td><td>${number(m.output)}</td></tr>`).join('');
   const plans = catalog.plans.filter(p=>p.key!=='FREE').map(p=>`<article class="plan ${p.highlighted?'featured':''}"><h3>${escape(p.name)}</h3><p class="plan-intro">${escape(p.description)}</p><div class="price">$${p.priceUsd}<span> / month</span></div><p class="billing-line">Billed monthly in USD</p><div class="allowance"><strong>${number(p.monthlyCredits)} credits / month</strong></div><ul><li>${p.concurrentTasks} concurrent tasks</li><li>${p.scheduledTasks} scheduled tasks</li><li>${escape(p.modelTiers.join(' + '))} model access</li></ul><a class="btn" href="/account?view=plan&amp;plan=${escape(p.key)}&amp;cycle=monthly">Choose ${escape(p.name)}</a></article>`).join('');
   const downloadText = os === 'other' ? 'Download Minaco Desktop' : `Download Minaco Desktop for ${os}`;
   const options = '<a class="intel-download" href="/download">All downloads</a>';

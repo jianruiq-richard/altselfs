@@ -12,7 +12,7 @@ import {
   getPlanBillingPriceUsd,
 } from '@/lib/billing-plans';
 import type { MinacoProductCatalog, PublicModelRate } from '@/lib/minaco-product-catalog';
-import { cacheWriteRateCaption, formatCacheWriteRate, modelRateRows } from '@/lib/model-rate-display';
+import { cacheWriteRateCaption, formatCacheWriteRate, modelAgentCompany, modelRateRows } from '@/lib/model-rate-display';
 import styles from './public-pricing-page.module.css';
 
 import { planHref } from '@/lib/account-navigation';
@@ -104,7 +104,7 @@ export function PublicPricingPage() {
         </div>
         {visibleModels.length ? <div className={styles.rateRows}>
           <div className={styles.rateHeader}><span>Model</span><span>Input</span><span>Cached</span><span>Cache write</span><span>Output</span></div>
-          {visibleModels.map((model) => <ModelRateRow key={`${model.provider}:${model.model}:${model.label}`} model={model} />)}
+          {visibleModels.map((model) => <ModelRateRow key={`${model.provider}:${model.model}:${model.label}`} model={model} company={modelAgentCompany(model, catalog?.agents || [])} />)}
         </div> : <p className={styles.emptyRates}>{catalog ? 'No models match this filter.' : 'Live model rates are temporarily unavailable.'}</p>}
         <div className={styles.pagination}>
           <span>{models.length ? `${safePage * pageSize + 1}–${Math.min((safePage + 1) * pageSize, models.length)} of ${models.length}` : '0 models'}</span>
@@ -122,9 +122,9 @@ export function PublicPricingPage() {
   </main>;
 }
 
-function ModelRateRow({ model }: { model: PublicModelRate }) {
+function ModelRateRow({ model, company }: { model: PublicModelRate; company: string }) {
   return <div className={styles.rateRow}>
-    <span><strong>{model.label}</strong><small>{model.engines.join(', ') || 'Minaco'}</small>{model.pricingNote ? <small>{model.pricingNote}</small> : null}</span>
+    <span><strong>{model.label}</strong><small>{company}</small></span>
     <RateValue label="Input" value={formatRate(model.input)} />
     <RateValue label="Cached" value={formatRate(model.cachedInput)} />
     <RateValue label="Cache write" value={formatCacheWriteRate(model)} note={cacheWriteRateCaption(model)} />

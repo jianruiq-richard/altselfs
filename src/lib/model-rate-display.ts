@@ -1,4 +1,9 @@
-import type { PublicModelRate } from './minaco-product-catalog';
+import type { PublicAgent, PublicModelRate } from './minaco-product-catalog';
+
+export function modelAgentCompany(model: PublicModelRate, agents: PublicAgent[]): string {
+  const companies = model.engines.map((id) => agents.find((agent) => agent.id === id)?.vendor).filter(Boolean);
+  return [...new Set(companies)].join(', ') || 'Minaco';
+}
 
 export function modelRateRows(model: PublicModelRate): PublicModelRate[] {
   if (!model.longContext) return [model];
