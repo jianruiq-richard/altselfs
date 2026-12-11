@@ -38,6 +38,9 @@ test('homepage identifies the downloadable product and legal publisher consisten
  assert.match(page, /© 2026 Astromar Limited\. Minaco Desktop · Think with you\. Act for you\./);
  assert.match(page, /"@type":"Organization","@id":"https:\/\/minaco\.ai\/#organization","name":"Astromar Limited","legalName":"Astromar Limited"/);
  assert.match(page, /"@type":"SoftwareApplication","name":"Minaco Desktop","alternateName":"Minaco"/);
+ assert.match(page, /href="\/agents\/antigravity"/);
+ assert.match(page, /<span>Google Antigravity<\/span>/);
+ assert.doesNotMatch(page, /<span>Gemini<\/span>/);
 });
 
 test('standalone homepage includes exactly one configured Clarity script in head',()=>{

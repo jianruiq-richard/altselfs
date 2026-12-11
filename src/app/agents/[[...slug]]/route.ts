@@ -7,6 +7,9 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(_request: Request, context: { params: Promise<{ slug?: string[] }> }) {
   const { slug = [] } = await context.params;
+  if (slug.length === 1 && slug[0] === 'gemini-cli') {
+    return Response.redirect(new URL('/agents/antigravity', _request.url), 308);
+  }
   if (slug.length > 1 || (slug.length === 1 && !featuredAgents.some(a => a.slug === slug[0]))) {
     return new Response('Page not found', { status: 404, headers: { 'X-Robots-Tag': 'noindex' } });
   }

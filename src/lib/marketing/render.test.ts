@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { MinacoProductCatalog } from '../minaco-product-catalog';
-import { renderAgentDirectory, renderGuidancePage } from './render';
+import { renderAgentDirectory, renderAgentPage, renderGuidancePage } from './render';
 
 const catalog: MinacoProductCatalog = {
   generatedAt: '2026-11-14T00:00:00.000Z',
@@ -49,4 +49,17 @@ test('guidance explains the product without exposing account implementation deta
   assert.doesNotMatch(html, /Illustrative project content|availability depends/i);
   assert.doesNotMatch(html, /href="\/guides/);
   assert.doesNotMatch(html, /shared account|shared provider account|credential routing/i);
+});
+
+test('Antigravity has its own agent page with the funded models from the live catalog', () => {
+  const html = renderAgentPage('antigravity', {
+    ...catalog,
+    agents: [{ id: 'antigravity', name: 'Google Antigravity', vendor: 'Google', description: 'Native standalone CLI', status: 'available' }],
+    models: [{ provider: 'minaco-subscription-antigravity', model: 'gemini-4-neon', label: 'Gemini 4 Neon', engines: ['antigravity'], version: 'current', input: 820, cachedInput: 41, output: 4100, unit: 'credits' }],
+  });
+  assert.ok(html);
+  assert.match(html, /Google Antigravity/);
+  assert.match(html, /official standalone CLI/);
+  assert.match(html, /Currently published funded models: Gemini 4 Neon/);
+  assert.doesNotMatch(html, /No funded models|Gemini CLI|geminicli\.com/);
 });

@@ -128,7 +128,7 @@ function publicAgents(value: unknown): PublicAgent[] {
     if (![entry.id, entry.name, entry.vendor, entry.description].every((item) => typeof item === 'string')) return [];
     return [{
       id: entry.id as string,
-      name: entry.name as string,
+      name: entry.id === 'antigravity' ? 'Google Antigravity' : entry.name as string,
       vendor: entry.vendor as string,
       description: entry.description as string,
       status,
