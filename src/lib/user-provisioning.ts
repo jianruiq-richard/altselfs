@@ -125,6 +125,7 @@ async function ensureDefaultInvestorWorkspace(user: {
 export async function provisionProductUser(input: {
   clerkId: string;
   registrationSessionId?: string | null;
+  registeredAt?: Date;
   email?: string | null;
   name?: string | null;
   role: ProductUserRole;
@@ -155,6 +156,7 @@ export async function provisionProductUser(input: {
     create: {
       clerkId: input.clerkId,
       registrationSessionId: input.registrationSessionId || null,
+      createdAt: input.registeredAt,
       email: normalizedEmail,
       name: normalizedName,
       nickname: input.role === 'CANDIDATE' ? nickname : null,

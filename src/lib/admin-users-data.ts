@@ -1,3 +1,4 @@
+import { desktopStage, desktopStageSelect, stageFilter } from '@/lib/desktop-stage';
 import { Prisma } from '@prisma/client';
 import { productBrand } from '@/lib/brand';
 import { getBillingPlan } from '@/lib/billing-plans';
@@ -32,7 +33,7 @@ type AdminAgentResourceDetail = {
   agentThreads: number;
 };
 
-export async function listAdminUsers(input: { query?: string | null; limit?: number }) {
+export async function listAdminUsers(input: { query?: string | null; stage?: string | null; limit?: number }) {
   const query = input.query?.trim() || '';
   const limit = Math.min(Math.max(Number(input.limit) || 25, 1), 100);
   const where: Prisma.UserWhereInput = query
@@ -48,7 +49,7 @@ export async function listAdminUsers(input: { query?: string | null; limit?: num
     : {};
 
   const users = await prisma.user.findMany({
-    where,
+    where: { AND: [where, stageFilter(input.stage)] },
     orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
     take: limit,
     select: {
@@ -74,8 +75,10 @@ export async function listAdminUsers(input: { query?: string | null; limit?: num
           monthlyCredits: true,
         },
       },
+      conversionAnalyticsEvents: desktopStageSelect.conversionAnalyticsEvents,
       _count: {
         select: {
+          ...desktopStageSelect._count.select,
           agentThreads: true,
           executiveAssistantRuns: true,
           agentUsageRecords: true,
@@ -92,6 +95,7 @@ export async function listAdminUsers(input: { query?: string | null; limit?: num
       const reservedCredits = user.creditAccount?.reservedCredits || 0;
       return {
         id: user.id,
+        stage: desktopStage(user),
         clerkId: user.clerkId,
         email: user.email,
         name: user.name,

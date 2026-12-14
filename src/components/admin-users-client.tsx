@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -13,10 +13,12 @@ import {
   UserRound,
   WalletCards,
 } from 'lucide-react';
+import { stageLabels, type DesktopStage } from '@/lib/desktop-stage';
 import { productBrand } from '@/lib/brand';
 import { formatCredits, getBillingPlan } from '@/lib/billing-plans';
 
 type AdminUserListItem = {
+  stage: DesktopStage;
   id: string;
   clerkId: string;
   email: string;
@@ -302,6 +304,9 @@ const SUBSCRIPTION_STATUS_OPTIONS = ['ACTIVE', 'TRIALING', 'PAST_DUE', 'CANCELLE
 
 export function AdminUsersClient({ adminName }: { adminName: string }) {
   const [query, setQuery] = useState('');
+  const [stage, setStage] = useState('');
+  const listRequest = useRef(0);
+  const detailRequest = useRef(0);
   const [users, setUsers] = useState<AdminUserListItem[]>([]);
   const [usersLoading, setUsersLoading] = useState(true);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
@@ -325,28 +330,33 @@ export function AdminUsersClient({ adminName }: { adminName: string }) {
   });
   const [saving, setSaving] = useState<'credits' | 'subscription' | null>(null);
 
-  const loadUsers = useCallback(async (nextQuery = query) => {
+  const loadUsers = useCallback(async (nextQuery: string, nextStage: string) => {
+    const request = ++listRequest.current;
     setUsersLoading(true);
     setError(null);
     try {
       const params = new URLSearchParams();
       params.set('limit', '40');
+      if (nextStage) params.set('stage', nextStage);
       if (nextQuery.trim()) params.set('q', nextQuery.trim());
       const data = await fetchJson<{ users: AdminUserListItem[] }>(`/api/admin/users?${params.toString()}`);
+      if (request !== listRequest.current) return;
       setUsers(data.users);
-      setSelectedUserId((current) => current || data.users[0]?.id || null);
+      setSelectedUserId(current => data.users.some(user => user.id === current) ? current : data.users[0]?.id ?? null);
     } catch (loadError) {
-      setError(errorMessage(loadError));
+      if (request === listRequest.current) setError(errorMessage(loadError));
     } finally {
-      setUsersLoading(false);
+      if (request === listRequest.current) setUsersLoading(false);
     }
-  }, [query]);
+  }, []);
 
   const loadDetail = useCallback(async (userId: string) => {
+    const request = ++detailRequest.current;
     setDetailLoading(true);
     setError(null);
     try {
       const data = await fetchJson<AdminUserDetail>(`/api/admin/users/${encodeURIComponent(userId)}`);
+      if (request !== detailRequest.current) return;
       setDetail(data);
       setSelectedThreadId((current) => {
         if (current && data.threads.some((thread) => thread.id === current)) return current;
@@ -364,10 +374,11 @@ export function AdminUsersClient({ adminName }: { adminName: string }) {
         reason: '',
       });
     } catch (loadError) {
+      if (request !== detailRequest.current) return;
       setError(errorMessage(loadError));
       setDetail(null);
     } finally {
-      setDetailLoading(false);
+      if (request === detailRequest.current) setDetailLoading(false);
     }
   }, []);
 
@@ -386,7 +397,7 @@ export function AdminUsersClient({ adminName }: { adminName: string }) {
   }, []);
 
   useEffect(() => {
-    void loadUsers('');
+    void loadUsers('', '');
   }, [loadUsers]);
 
   useEffect(() => {
@@ -419,7 +430,7 @@ export function AdminUsersClient({ adminName }: { adminName: string }) {
         }),
       });
       setCreditForm((current) => ({ ...current, reason: '' }));
-      await Promise.all([loadUsers(query), loadDetail(detail.user.id)]);
+      await Promise.all([loadUsers(query, stage), loadDetail(detail.user.id)]);
     } catch (saveError) {
       setError(errorMessage(saveError));
     } finally {
@@ -448,7 +459,7 @@ export function AdminUsersClient({ adminName }: { adminName: string }) {
           reason: subscriptionForm.reason,
         }),
       });
-      await Promise.all([loadUsers(query), loadDetail(detail.user.id)]);
+      await Promise.all([loadUsers(query, stage), loadDetail(detail.user.id)]);
     } catch (saveError) {
       setError(errorMessage(saveError));
     } finally {
@@ -496,7 +507,7 @@ export function AdminUsersClient({ adminName }: { adminName: string }) {
               className="flex items-center gap-2 border-b border-white/10 p-3"
               onSubmit={(event) => {
                 event.preventDefault();
-                void loadUsers(query);
+                void loadUsers(query, stage);
               }}
             >
               <div className="flex min-w-0 flex-1 items-center gap-2 rounded-md border border-white/10 bg-black/20 px-3 py-2">
@@ -516,7 +527,26 @@ export function AdminUsersClient({ adminName }: { adminName: string }) {
               </button>
             </form>
 
-            <div className="max-h-[calc(100vh-180px)] overflow-y-auto p-2">
+            <div className="border-b border-white/10 p-3">
+              <select
+                aria-label="Filter by Desktop stage"
+                className="w-full rounded-md border border-white/10 bg-slate-900 px-3 py-2 text-sm"
+                value={stage}
+                onChange={(event) => {
+                  setStage(event.target.value);
+                  void loadUsers(query, event.target.value);
+                }}
+              >
+                <option value="">All Desktop stages</option>
+                {Object.entries(stageLabels).map(([value, label]) =>
+                  <option key={value} value={value}>{label}</option>
+                )}
+              </select>
+              <p className="mt-2 text-xs leading-5 text-slate-400">
+                Highest recorded stage. Desktop use means a first message or a billed Desktop task.
+              </p>
+            </div>
+            <div className="max-h-[calc(100vh-290px)] overflow-y-auto p-2">
               {usersLoading ? <LoadingRow label="Loading users" /> : null}
               {!usersLoading && users.length === 0 ? <EmptyState label="No users found." /> : null}
               {users.map((user) => (
@@ -537,6 +567,7 @@ export function AdminUsersClient({ adminName }: { adminName: string }) {
                     </div>
                     <StatusPill status={user.billing.subscriptionStatus} />
                   </div>
+                  <div className="mt-2"><DesktopStageBadge stage={user.stage} /></div>
                   <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-slate-400">
                     <span>{user.billing.planName}</span>
                     <span className="text-right">{formatCredits(user.billing.availableCredits)} available</span>
@@ -551,11 +582,11 @@ export function AdminUsersClient({ adminName }: { adminName: string }) {
           <main className="min-w-0">
             {!selectedUser ? (
               <EmptyState label="Select a user to inspect billing and conversations." />
-            ) : detailLoading || !detail ? (
+            ) : detailLoading || !detail || detail.user.id !== selectedUser.id ? (
               <LoadingPanel label="Loading user detail" />
             ) : (
               <div className="space-y-5">
-                <UserHeader detail={detail} />
+                <UserHeader detail={detail} stage={selectedUser.stage} />
 
                 <section className="grid gap-4 xl:grid-cols-4">
                   <MetricCard icon={WalletCards} label="Available credits" value={formatCredits(detail.account.availableCredits)} />
@@ -586,7 +617,7 @@ export function AdminUsersClient({ adminName }: { adminName: string }) {
                     <BillingTables
                       detail={detail}
                       onRefunded={async () => {
-                        await Promise.all([loadUsers(query), loadDetail(detail.user.id)]);
+                        await Promise.all([loadUsers(query, stage), loadDetail(detail.user.id)]);
                       }}
                     />
                     <RunTables detail={detail} />
@@ -608,7 +639,16 @@ export function AdminUsersClient({ adminName }: { adminName: string }) {
   );
 }
 
-function UserHeader({ detail }: { detail: AdminUserDetail }) {
+function DesktopStageBadge({ stage }: { stage: DesktopStage }) {
+  const colors = {
+    registered: 'bg-slate-400/10 text-slate-300',
+    connected: 'bg-sky-400/10 text-sky-300',
+    used: 'bg-emerald-400/10 text-emerald-300',
+  };
+  return <span className={`inline-flex rounded-md px-2 py-1 text-xs font-medium ${colors[stage]}`}>{stageLabels[stage]}</span>;
+}
+
+function UserHeader({ detail, stage }: { detail: AdminUserDetail; stage: DesktopStage }) {
   return (
     <section className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
       <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
@@ -619,6 +659,7 @@ function UserHeader({ detail }: { detail: AdminUserDetail }) {
           <div className="min-w-0">
             <h2 className="truncate text-xl font-semibold">{detail.user.name || detail.user.nickname || detail.user.email}</h2>
             <p className="mt-1 text-sm text-slate-400">{detail.user.email}</p>
+            <div className="mt-2"><DesktopStageBadge stage={stage} /></div>
             <p className="mt-2 font-mono text-xs text-slate-500">{detail.user.id}</p>
           </div>
         </div>

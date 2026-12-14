@@ -18,6 +18,7 @@ async function provisionCurrentInvestorUser(clerkUserId: string, sessionId: stri
   return provisionProductUser({
     clerkId: clerkUser.id,
     registrationSessionId: sessionId,
+    registeredAt: new Date(clerkUser.createdAt),
     email,
     name: clerkUser.fullName || clerkUser.username,
     role: 'INVESTOR',

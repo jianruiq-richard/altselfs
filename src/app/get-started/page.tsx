@@ -1,12 +1,23 @@
 import type { Metadata } from 'next';
-import { auth } from '@clerk/nextjs/server';
+import { connection } from 'next/server';
+import { prepareDesktopAccount } from '@/lib/desktop-onboarding';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { MinacoAuthFrame } from '@/components/minaco-auth-frame';
 import styles from '@/components/minaco-auth-frame.module.css';
 export const metadata: Metadata = { title: 'Get started | Minaco Desktop', robots: { index: false, follow: false } };
 export default async function GetStarted() {
-  if (!(await auth()).userId) redirect('/sign-up?redirect_url=%2Fget-started');
+  await connection();
+  let user;
+  try {
+    user = await prepareDesktopAccount();
+  } catch {
+    console.error('[get-started] Account initialization failed');
+    return <MinacoAuthFrame title="We couldn’t finish setting up your account" description="Please try again before downloading Minaco Desktop.">
+      <a className={styles.primary} href="/get-started">Try again</a>
+    </MinacoAuthFrame>;
+  }
+  if (!user) redirect('/sign-up?redirect_url=%2Fget-started');
   return <MinacoAuthFrame title="Your account is ready." description="Bring your next project into Minaco Desktop.">
     <a className={styles.primary} href="/download">Download Minaco Desktop ↓</a>
     <p className={styles.note}>For Windows x64, Apple silicon Mac, or Intel Mac.</p>

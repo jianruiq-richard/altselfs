@@ -10,6 +10,7 @@ export async function GET(request: NextRequest) {
     const url = new URL(request.url);
     const data = await listAdminUsers({
       query: url.searchParams.get('q'),
+      stage: url.searchParams.get('stage'),
       limit: Number(url.searchParams.get('limit') || 25),
     });
     return NextResponse.json(data);
