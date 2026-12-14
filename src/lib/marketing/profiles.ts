@@ -8,7 +8,7 @@ export type AgentProfile = {
 const agent = (slug: string, id: string, name: string, vendor: string, overview: string, workflow: string, boundary: string, prompt: string, url: string): AgentProfile => ({
   slug, id, name, vendor, overview, workflow, boundary, prompt,
   description: `Learn what ${name} does, how to use it in Minaco, which funded models are currently available, and how to hand work to your next agent.`,
-  lead: `${name} in your Mac workspace. Keep the project and visible working context together as you switch agents.`,
+  lead: `${name} in your Minaco workspace. Keep the project and visible working context together as you switch agents.`,
   source: { title: `${name} documentation`, url },
 });
 export const agentProfiles: AgentProfile[] = [
