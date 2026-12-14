@@ -83,6 +83,7 @@ export const agentProfiles: AgentProfile[] = [
 export type ModelProfile = {
   slug: string; id: string; name: string; family: string; engine: string; provider: string;
   summary: string; useCase: string; consideration: string; prompt: string; source: Source;
+  reviewedAt?: string;
 };
 const model = (id: string, name: string, family: string, engine: string, summary: string, useCase: string, consideration: string, prompt: string, url: string): ModelProfile => ({
   slug: id.split('/').at(-1)!.replaceAll('.', '-'), id, name, family, engine,
@@ -93,8 +94,17 @@ const openai = 'https://developers.openai.com/api/docs/models';
 const claude = 'https://platform.claude.com/docs/en/about-claude/models/overview';
 const muse = 'https://dev.meta.ai/docs/models';
 export const modelProfiles: ModelProfile[] = [
+  {
+    ...model('gpt-6.3-astra', 'GPT-6.3 Astra', 'OpenAI', 'codex',
+      'GPT-6.3 Astra is OpenAI’s flagship reasoning model for complex coding, visual design and research. Use it with the native Codex agent in Minaco.',
+      'Try a project that spans several files or sources: investigate the constraints, make a concrete change and ask Codex to check the result against explicit acceptance criteria.',
+      'Minaco’s published input, cached-input and output rates match GPT-6.2 Astra. Compare the cost of a complete task with Sol, including repeated calls and billable reasoning tokens. Available tools and speed controls depend on the installed Codex component; upstream API features do not automatically become Minaco features.',
+      'Investigate this project, implement the agreed change and verify each acceptance condition. If a check fails, explain what you observed and try a focused correction.',
+      'https://developers.openai.com/api/docs/models/gpt-6.3-astra'),
+    reviewedAt: '2026-12-14',
+  },
   model('gpt-6.1-sol', 'GPT-6.1 Sol', 'OpenAI', 'codex', 'GPT-6.1 Sol is positioned for complex work with a lower cost than the most demanding reasoning tier.', 'Try it on an implementation with several connected requirements: understand the project, make the change and verify the result.', 'Compare the complete task cost with Astra rather than assuming a lower token rate always means a cheaper successful result.', 'Implement the approved feature and explain how each acceptance condition was checked.', openai),
-  model('gpt-6-astra', 'GPT-6 Astra', 'OpenAI', 'codex', 'GPT-6 Astra is OpenAI’s most capable option for demanding reasoning and coding in the current family.', 'Consider it when a difficult design decision or failure spans multiple components and requires careful analysis.', 'It has a higher Minaco rate than Sol and Terra. Begin with a representative task and review usage before delegating a large workload.', 'Investigate this cross-service failure. Separate observations from hypotheses and propose the smallest verifiable fix.', openai),
+  model('gpt-6-astra', 'GPT-6 Astra', 'OpenAI', 'codex', 'GPT-6 Astra is an earlier Astra model retained alongside GPT-6.3 Astra for demanding reasoning and coding.', 'Consider it when a difficult design decision or failure spans multiple components and requires careful analysis.', 'It has a higher Minaco rate than Sol and Terra. Begin with a representative task and review usage before delegating a large workload.', 'Investigate this cross-service failure. Separate observations from hypotheses and propose the smallest verifiable fix.', openai),
   model('gpt-6.1-terra', 'GPT-6.1 Terra', 'OpenAI', 'codex', 'GPT-6.1 Terra emphasizes visual reasoning, computer use and writing alongside general task work.', 'Try a task that connects interface requirements with implementation, providing actual screenshots or design files when supported by the agent.', 'Model capabilities do not grant screen access. The agent still needs the relevant tools, files and approvals.', 'Compare the supplied design with the implementation and list the highest-impact differences with concrete fixes.', openai),
   model('gpt-6-sol', 'GPT-6 Sol', 'OpenAI', 'codex', 'GPT-6 Sol is the earlier Sol option retained in Minaco alongside GPT-6.1 Sol.', 'Keep it available for an existing workflow while evaluating the newer Sol version on the same acceptance criteria.', 'Version continuity can be useful, but it is not a promise of identical outputs. Compare results on your own project.', 'Review this change against the original requirements and identify any missing behavior.', openai),
   model('gpt-6-luna', 'GPT-6 Luna', 'OpenAI', 'codex', 'GPT-6 Luna is designed for focused tasks at high volume.', 'Try bounded work such as extracting a checklist from a specification or applying a well-defined transformation.', 'For ambiguous tasks that need substantial planning, compare it with Sol. Keep validation explicit when processing many items.', 'Extract the required actions from this specification into a checklist. Preserve all conditions and flag ambiguity.', openai),
