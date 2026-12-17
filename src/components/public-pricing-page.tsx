@@ -72,6 +72,13 @@ export function PublicPricingPage() {
       </div>
     </section>
 
+    <section className={styles.reading} aria-label="Costs and alternatives">
+      <span>Before you choose a plan</span>
+      <Link href="/guides/claude-code-pricing">Claude Code pricing and task costs</Link>
+      <Link href="/guides/claude-code-alternatives">Claude Code alternatives</Link>
+      <Link href="/guides/codex-alternatives">Codex alternatives</Link>
+    </section>
+
     <section className={styles.planTable} aria-label="Minaco plans">
       {BILLING_PLANS.map((plan) => {
         const price = getPlanBillingPriceUsd(plan, cycle);

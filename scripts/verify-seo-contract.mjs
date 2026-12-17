@@ -6,7 +6,7 @@ process.env.MINACO_WEBSITE_PREVIEW = '1';
 const require = createRequire(import.meta.url);
 const { default: config } = require('../next.config.ts');
 const { default: sitemap } = require('../src/app/sitemap.ts');
-const { marketingPaths, claudeCodexGuideSlug } = require('../src/lib/marketing/content.ts');
+const { marketingPaths, claudeCodexGuideSlug, publishedGuideSlugs } = require('../src/lib/marketing/content.ts');
 const { legacyMarketingPaths } = require('../src/lib/legacy-marketing-pages.ts');
 const { jsonLd } = require('../src/lib/marketing/seo.ts');
 const { GET: agents } = require('../src/app/agents/[[...slug]]/route.ts');
@@ -18,7 +18,7 @@ for (const entry of entries) {
   if (entry.lastModified) assert.ok(Date.parse(entry.lastModified) <= Date.now(), entry.url);
 }
 const guidePath = '/guides/' + claudeCodexGuideSlug;
-assert.deepEqual(urls.filter(url => url.includes('/guides/')), ['https://minaco.ai' + guidePath]);
+assert.deepEqual(urls.filter(url => url.includes('/guides/')), publishedGuideSlugs.map(slug => 'https://minaco.ai/guides/' + slug));
 for (const route of marketingPaths) assert.ok(urls.includes('https://minaco.ai' + route));
 for (const route of legacyMarketingPaths) assert.ok(!urls.includes('https://minaco.ai' + route));
 const headers = await config.headers();

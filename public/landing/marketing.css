@@ -85,3 +85,14 @@
   .hero h1 .warm span{display:block}
   .hero-copy .hero-description{max-width:min(100%,36rem);text-wrap:pretty}
 }
+
+.home-guides{display:grid;grid-template-columns:1fr 1.3fr;gap:80px;padding-block:90px;border-top:1px solid var(--line)}
+.home-guides h2{font-size:clamp(32px,3.4vw,48px);line-height:1.12;letter-spacing:-.025em;font-weight:500}
+.home-guides p{max-width:370px;margin-top:24px;color:var(--muted);line-height:1.7}
+.home-guides>div>a{display:block;padding:24px 0;border-bottom:1px solid var(--line)}
+.home-guides>div>a:first-child{padding-top:0}
+.home-guides strong{font-size:20px;line-height:1.4;font-weight:500}
+.home-guides a span{display:block;margin-top:10px;color:var(--muted);font-size:15px;line-height:1.65}
+.home-guides a span:last-child{color:var(--gold)}
+.home-guides a:hover strong{color:var(--gold)}
+@media(max-width:760px){.home-guides{grid-template-columns:1fr;gap:34px;padding-block:58px}}

@@ -1,5 +1,5 @@
 import { loadMarketingAccount } from '@/lib/marketing/account';
-import { claudeCodexGuideSlug } from '@/lib/marketing/content';
+import { publishedGuideSlugs } from '@/lib/marketing/content';
 import { renderGuide } from '@/lib/marketing/render';
 
 export const dynamic = 'force-dynamic';
@@ -12,8 +12,8 @@ const guidanceAnchors = new Map([
 
 export async function GET(request: Request, context: { params: Promise<{ slug?: string[] }> }) {
   const { slug = [] } = await context.params;
-  if (slug.length === 1 && slug[0] === claudeCodexGuideSlug) {
-    const html = renderGuide(claudeCodexGuideSlug, await loadMarketingAccount());
+  if (slug.length === 1 && publishedGuideSlugs.includes(slug[0])) {
+    const html = renderGuide(slug[0], await loadMarketingAccount());
     if (html) {
       return new Response(html, {
         headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store' },

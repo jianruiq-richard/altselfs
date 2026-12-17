@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { blogPosts } from '@/lib/blog';
 import { productBrand } from '@/lib/brand';
 import { isLegacyMarketingPath } from '@/lib/legacy-marketing-pages';
-import { claudeCodexGuideSlug, marketingPaths } from '@/lib/marketing/content';
+import { claudeCodexGuideSlug, guides, marketingPaths } from '@/lib/marketing/content';
 
 // Record significant editorial changes only. A new build or catalog fetch isn't a content update.
 const editorialUpdates = new Map([
@@ -20,7 +20,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...['/', ...primaryPaths, '/contact', '/terms', '/privacy', ...marketingPaths.filter((path) => !primaryPaths.includes(path))].map((path) => ({
       url: `${productBrand.canonicalUrl}${path === '/' ? '' : path}`,
-      lastModified: editorialUpdates.get(path),
+      lastModified: path.startsWith('/guides/')
+        ? guides.find(guide => path === `/guides/${guide.slug}`)?.updatedAt ?? editorialUpdates.get(path)
+        : editorialUpdates.get(path),
     })),
     ...blogPosts.filter((post) => !isLegacyMarketingPath(`/blog/${post.slug}`)).map((post) => ({
       url: `${productBrand.canonicalUrl}/blog/${post.slug}`,

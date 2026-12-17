@@ -5,6 +5,7 @@ import type { MinacoProductCatalog } from '../minaco-product-catalog';
 import { landingTemplate } from './template';
 import { renderLandingAccount, type LandingAccount } from './account';
 import { homepageStructuredData } from '../marketing/seo';
+import { costGuides } from '../marketing/cost-guides';
 
 const escape = (value: unknown) => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 export function renderLanding(source: MinacoProductCatalog, clarityProjectId = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID, account: LandingAccount | null = null, os: 'Windows' | 'Mac' | 'other' = 'Mac') {
@@ -17,6 +18,7 @@ export function renderLanding(source: MinacoProductCatalog, clarityProjectId = p
   const options = '<a class="intel-download" href="/download">All downloads</a>';
   const downloadNote = os === 'Windows' ? `Windows x64 · ${options}` : os === 'Mac' ? `macOS 13+ · Apple silicon and Intel · <a class="intel-download" href="/api/download?arch=x64">Intel Mac download</a> · ${options}` : `Windows x64 and macOS · ${options}`;
   return landingTemplate.replace('__SERVER_ACCOUNT_ACTION__', () => renderLandingAccount(account)).replace('__SERVER_MOBILE_ACCOUNT__', () => account ? '<a class="mobilelogin" href="/account">My account</a>' : '<a class="mobilelogin" href="/sign-in?redirect_url=/account">Log in</a>')
+    .replace('<section class="section wrap faq-layout">', () => `<section class="home-guides wrap" aria-labelledby="home-guides-title"><div><h2 id="home-guides-title">Make every<br>Credit count.</h2><p>Choose the model for the task. Understand the cost of planning, execution and review.</p></div><div>${costGuides.map(guide => `<a href="/guides/${guide.slug}"><strong>${escape(guide.title)}</strong><span>${escape(guide.description)}</span><span aria-hidden="true">Read guide →</span></a>`).join('')}</div></section><section class="section wrap faq-layout">`)
     .replace('<a href="#demo">Workflows</a>', '')
     .replaceAll('<a href="/guides">Guides</a>', '<a href="/guidance">Guidance</a>')
     .replaceAll('href="/guides/agent-context-handoff"', 'href="/guidance#switch-agents"')

@@ -1,4 +1,5 @@
 import { agentProfiles, modelProfiles } from './profiles';
+import { costGuides } from './cost-guides';
 export type GuideSection = {
   id: string;
   title: string;
@@ -6,8 +7,9 @@ export type GuideSection = {
   steps?: { title: string; body: string; prompt?: string }[];
   bullets?: string[];
   links?: { label: string; href: string }[];
+  table?: { caption: string; headers: string[]; rows: string[][] };
 };
-export type Guide = { slug: string; title: string; seoTitle: string; description: string; intro: string; sections: GuideSection[]; related: string[] };
+export type Guide = { slug: string; title: string; seoTitle: string; description: string; intro: string; sections: GuideSection[]; related: string[]; publishedAt?: string; updatedAt?: string };
 
 export const claudeCodexGuideSlug = 'claude-code-and-codex';
 
@@ -113,8 +115,10 @@ export const guides: Guide[] = [
       { id: 'before-starting', title: 'Before starting a large task', bullets: ['Check the agent, selected model and funding mode.', 'Look at the input, cached-input and output rates.', 'Keep the working context relevant to the task.', 'Review usage after a small representative task before scaling up.'] },
     ], related: ['agent-context-handoff', 'claude-code-and-codex'],
   },
+  ...costGuides,
 ];
 
 export const featuredAgents = agentProfiles;
+export const publishedGuideSlugs = [claudeCodexGuideSlug, ...costGuides.map(guide => guide.slug)];
 
-export const marketingPaths = ['/qwen4-max', '/models', ...modelProfiles.filter(m => m.id !== 'qwen/qwen4-max').map(m => `/models/${m.slug}`), '/agents', ...featuredAgents.map(a => `/agents/${a.slug}`), `/guides/${claudeCodexGuideSlug}`];
+export const marketingPaths = ['/qwen4-max', '/models', ...modelProfiles.filter(m => m.id !== 'qwen/qwen4-max').map(m => `/models/${m.slug}`), '/agents', ...featuredAgents.map(a => `/agents/${a.slug}`), ...publishedGuideSlugs.map(slug => `/guides/${slug}`)];
