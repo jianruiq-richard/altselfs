@@ -17,8 +17,6 @@ export function renderLanding(source: MinacoProductCatalog, clarityProjectId = p
   const options = '<a class="intel-download" href="/download">All downloads</a>';
   const downloadNote = os === 'Windows' ? `Windows x64 · ${options}` : os === 'Mac' ? `macOS 13+ · Apple silicon and Intel · <a class="intel-download" href="/api/download?arch=x64">Intel Mac download</a> · ${options}` : `Windows x64 and macOS · ${options}`;
   return landingTemplate.replace('__SERVER_ACCOUNT_ACTION__', () => renderLandingAccount(account)).replace('__SERVER_MOBILE_ACCOUNT__', () => account ? '<a class="mobilelogin" href="/account">My account</a>' : '<a class="mobilelogin" href="/sign-in?redirect_url=/account">Log in</a>')
-    .replace('Use Claude Code, Codex, and other native AI agents in one workspace on your Mac. Minaco brings together the context of your work and hands it to the next agent.', 'Use Claude Code, Codex, DeepSeek, Kimi, GLM, and other native AI agents in one Mac workspace. Minaco carries your work context between agents.')
-    .replace('Use Claude Code, Codex, and other native AI agents in one Mac workspace.', 'Use Claude Code, Codex, DeepSeek, Kimi, GLM, and other native AI agents in one Mac workspace.')
     .replace('<a href="#demo">Workflows</a>', '')
     .replaceAll('<a href="/guides">Guides</a>', '<a href="/guidance">Guidance</a>')
     .replaceAll('href="/guides/agent-context-handoff"', 'href="/guidance#switch-agents"')

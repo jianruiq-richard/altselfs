@@ -14,7 +14,7 @@ test('server renders rates safely and normalizes microUSD to credits',()=>{
 });
 test('production actions use real routes and omit simulated account views',()=>{
  const page=renderLanding(catalog);
- assert.match(page, /Use Claude Code, Codex, DeepSeek, Kimi, GLM, and other native AI agents in one desktop workspace\. Minaco carries your work context between agents\./);
+ assert.match(page, /Run native AI agents like Codex, Claude Code, Antigravity, DeepSeek, Kimi, and Qwen on macOS and Windows/);
  assert.doesNotMatch(page, /Use Claude Code, Codex, and other native AI agents/);
  for(const path of ['/api/download','/api/download?arch=x64','/download','/sign-up?redirect_url=/get-started','/terms'])assert.ok(page.includes('href="'+path+'"'));
  const mainNav=page.match(/<nav class="mainnav"[\s\S]*?<\/nav>/)![0];
@@ -33,7 +33,7 @@ test('production actions use real routes and omit simulated account views',()=>{
 
 test('homepage identifies the downloadable product and legal publisher consistently', () => {
  const page = renderLanding(catalog);
- assert.match(page, /Minaco carries your work context between agents/);
+ assert.match(page, /shared context and one shared credit balance/);
  assert.equal(page.match(/Download Minaco Desktop for Mac/g)?.length, 2);
  assert.match(page, /© 2026 Astromar Limited\. Minaco Desktop · Think with you\. Act for you\./);
  assert.match(page, /"@type":"Organization","@id":"https:\/\/minaco\.ai\/#organization","name":"Astromar Limited","legalName":"Astromar Limited"/);

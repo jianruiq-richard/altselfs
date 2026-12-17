@@ -75,3 +75,13 @@
 .hero-copy .hero-description{max-width:790px;font-size:18px;line-height:1.65;text-wrap:pretty}.hero-continuity{display:block;margin-top:9px}.agent-ribbon-group li>a{display:flex;align-items:center;gap:12px;color:inherit;min-height:44px}.agent-ribbon-group li>a:hover{color:var(--gold)}.workflow-guide{display:flex;justify-content:space-between;align-items:center;gap:24px;max-width:1160px;padding-top:10px;padding-bottom:18px}.workflow-guide p{font-size:16px;color:var(--muted)}.workflow-guide a{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--gold);text-underline-offset:5px}.workflow-guide a:hover{text-decoration:underline}.footer-top nav{flex-wrap:wrap}.faqs a{color:var(--gold);text-decoration:underline;text-underline-offset:4px}
 @media(max-width:900px){.hero-copy .hero-description{max-width:680px;font-size:17px}.workflow-guide{flex-direction:column;text-align:center;gap:10px}.mainnav{gap:22px}}
 @media(max-width:640px){.hero-copy .hero-description{font-size:16px;line-height:1.65;max-width:360px}.hero-continuity{margin-top:12px}.hero{padding-top:34px;gap:30px}.workflow-guide{padding-top:0;padding-bottom:12px}.workflow-guide p,.workflow-guide a{font-size:14px}.footer-top nav{gap:16px 22px}}
+
+/* Approved subscription and workspace hero. */
+.hero h1{font-size:clamp(44px,5.55vw,80px);line-height:1.07;text-wrap:balance}
+.hero h1 .warm span{display:inline}
+.hero-copy .hero-description{text-wrap:balance;max-width:min(92%,800px)}
+@media(max-width:800px){
+  .hero h1{font-size:clamp(30px,10.3vw,60px);line-height:1.09}
+  .hero h1 .warm span{display:block}
+  .hero-copy .hero-description{max-width:min(100%,36rem);text-wrap:pretty}
+}
