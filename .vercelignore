@@ -5,6 +5,7 @@ scripts
 docs
 artifacts
 outputs
+public/briefing-trace-replay*.html
 output
 previews
 .debug

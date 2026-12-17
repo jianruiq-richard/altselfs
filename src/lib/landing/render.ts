@@ -22,7 +22,6 @@ export function renderLanding(source: MinacoProductCatalog, clarityProjectId = p
     .replace('<a href="#demo">Workflows</a>', '')
     .replaceAll('<a href="/guides">Guides</a>', '<a href="/guidance">Guidance</a>')
     .replaceAll('href="/guides/agent-context-handoff"', 'href="/guidance#switch-agents"')
-    .replaceAll('href="/guides/claude-code-and-codex"', 'href="/guidance#switch-agents"')
     .replaceAll('href="/guides/one-subscription-multiple-agents"', 'href="/guidance#usage"')
     .replace('href="#pricing">Pricing</a>', 'href="/pricing">Pricing</a>')
     .replace('macOS · Apple silicon', downloadNote)

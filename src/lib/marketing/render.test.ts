@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { MinacoProductCatalog } from '../minaco-product-catalog';
+import { featuredAgents } from './content';
 import { renderAgentDirectory, renderAgentPage, renderGuidancePage } from './render';
 
 const catalog: MinacoProductCatalog = {
@@ -28,6 +29,39 @@ test('agent directory presents a curated product choice instead of the internal 
   assert.doesNotMatch(html, /Explore the catalog/);
   assert.doesNotMatch(html, /Experimental integration/);
   assert.doesNotMatch(html, /Published 2026-11-14/);
+  assert.match(html, /href="\/guides\/claude-code-and-codex"/);
+  assert.match(html, /href="\/agents\/cursor"/);
+});
+
+test('a catalog outage keeps all agent guides reachable without implying live availability', () => {
+  const html = renderAgentDirectory({
+    ...catalog,
+    agents: [],
+    models: [],
+    sources: { ...catalog.sources, agentsAndModels: 'unavailable' },
+  });
+  assert.match(html, /live agent catalog is unavailable/);
+  assert.doesNotMatch(html, /Minaco Credits available|Use a supported provider account|Early access|ItemList/);
+  for (const agent of featuredAgents) {
+    assert.ok(html.includes(`href="/agents/${agent.slug}"`), agent.slug);
+  }
+});
+
+test('core agent pages explain how to verify their task and continue with another agent', () => {
+  for (const [slug, task, next] of [
+    ['claude-code', 'Plan a fix for a failed save', 'codex'],
+    ['codex', 'Fix a bug with a regression test', 'cursor'],
+    ['cursor', 'Review a retry flow in the CLI', 'claude-code'],
+  ]) {
+    const html = renderAgentPage(slug, catalog);
+    assert.ok(html);
+    assert.ok(html.includes(`<link rel="canonical" href="https://minaco.ai/agents/${slug}">`));
+    assert.ok(html.includes(`<section id="first-task"><h2>${task}.`));
+    assert.match(html, /How to verify the result/);
+    assert.ok(html.includes(`href="/agents/${next}"`));
+    assert.match(html, /href="\/guides\/claude-code-and-codex"/);
+    assert.match(html, /href="\/guidance#usage"/);
+  }
 });
 
 test('guidance explains the product without exposing account implementation details', () => {
@@ -47,7 +81,11 @@ test('guidance explains the product without exposing account implementation deta
   assert.match(html, /Select one or more conversations and add them to the composer/);
   assert.match(html, /Try for free/);
   assert.doesNotMatch(html, /Illustrative project content|availability depends/i);
-  assert.doesNotMatch(html, /href="\/guides/);
+  for (const slug of ['claude-code', 'codex', 'cursor']) {
+    assert.ok(html.includes(`href="/agents/${slug}"`));
+  }
+  assert.match(html, /href="\/guides\/claude-code-and-codex"/);
+  assert.doesNotMatch(html, /href="\/guides\/(agent-context-handoff|one-subscription-multiple-agents)"/);
   assert.doesNotMatch(html, /shared account|shared provider account|credential routing/i);
 });
 

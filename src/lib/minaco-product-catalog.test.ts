@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BILLING_PLANS } from './billing-plans';
-import { loadMinacoProductCatalog, publicProductCatalog } from './minaco-product-catalog';
+import { loadAgentAndModelCatalog, loadMinacoProductCatalog, publicProductCatalog } from './minaco-product-catalog';
 
 test('commercial catalog keeps plans local and follows Desktop authorities for models and releases', async () => {
   const calls: string[] = [];
@@ -45,6 +45,12 @@ test('commercial catalog keeps plans local and follows Desktop authorities for m
     'https://desktop-api.minaco.ai/v1/public/models',
     'https://desktop.minaco.ai/releases/latest.json',
   ]);
+  calls.length = 0;
+  const directory = await loadAgentAndModelCatalog(fetcher);
+  assert.deepEqual(calls.map(url => new URL(url).pathname), ['/v1/public/config', '/v1/public/models']);
+  assert.deepEqual(directory.agents, catalog.agents);
+  assert.deepEqual(directory.models, catalog.models);
+  assert.equal(directory.release, null);
 });
 test('public website catalog does not expose internal model providers', () => {
   const catalog = publicProductCatalog({ generatedAt: '2026-11-17T00:00:00.000Z', plans: BILLING_PLANS, agents: [], models: [

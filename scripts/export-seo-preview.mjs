@@ -7,10 +7,11 @@ delete process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID;
 delete process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID;
 const require = createRequire(import.meta.url);
 const { renderLanding } = require('../src/lib/landing/render.ts');
-const { renderAgentDirectory, renderAgentPage, renderGuideIndex, renderGuide } = require('../src/lib/marketing/render.ts');
+const { renderAgentDirectory, renderAgentPage, renderGuidancePage, renderGuide } = require('../src/lib/marketing/render.ts');
+const { renderQwen4MaxPage } = require('../src/lib/marketing/qwen4-max.ts');
 const { renderModelDirectory, renderModelPage } = require('../src/lib/marketing/models.ts');
 const { modelProfiles } = require('../src/lib/marketing/profiles.ts');
-const { featuredAgents, guides } = require('../src/lib/marketing/content.ts');
+const { featuredAgents, claudeCodexGuideSlug } = require('../src/lib/marketing/content.ts');
 const root = path.resolve(import.meta.dirname, '..');
 const output = path.resolve(process.argv[2] || '../altselfs-seo-review');
 const catalog = JSON.parse(await readFile(path.join(output, 'catalog.json'), 'utf8'));
@@ -23,8 +24,9 @@ const pages = new Map([
   ...featuredAgents.map(a => ['/agents/' + a.slug, renderAgentPage(a.slug, catalog)]),
   ['/models', renderModelDirectory(catalog)],
   ...modelProfiles.map(m => ['/models/' + m.slug, renderModelPage(m.slug, catalog)]),
-  ['/guides', renderGuideIndex()],
-  ...guides.map(g => ['/guides/' + g.slug, renderGuide(g.slug)]),
+  ['/qwen4-max', renderQwen4MaxPage()],
+  ['/guidance', renderGuidancePage()],
+  ['/guides/' + claudeCodexGuideSlug, renderGuide(claudeCodexGuideSlug)],
 ]);
 const filename = route => route === '/' ? 'index.html' : route.slice(1) + '/index.html';
 const demo = await readFile(path.join(root, 'public/landing/workflow-demo.html'), 'utf8');

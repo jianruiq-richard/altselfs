@@ -43,6 +43,20 @@ test('homepage identifies the downloadable product and legal publisher consisten
  assert.doesNotMatch(page, /<span>Gemini<\/span>/);
 });
 
+test('agent logos and workflow tutorial link directly to their indexable pages before JavaScript', () => {
+  const html = renderLanding(catalog, '', null, 'other');
+  const logos = [...html.matchAll(/href="(\/agents[^"]*)"><img [^>]*><span>([^<]+)<\/span>/g)];
+  const destinations = {
+    Codex: 'codex', 'Claude Code': 'claude-code', Cursor: 'cursor', 'Google Antigravity': 'antigravity',
+    Kimi: 'kimi-code', Qwen: 'qwen-code', Hermes: 'hermes-agent', GLM: 'glm-zcode',
+  };
+  for (const [label, slug] of Object.entries(destinations)) {
+    const hrefs = logos.filter(([, , name]) => name === label).map(([, href]) => href);
+    assert.ok(hrefs.length && hrefs.every(href => href === '/agents/' + slug), label);
+  }
+  assert.ok(html.includes('href="/guides/claude-code-and-codex"'));
+});
+
 test('standalone homepage includes exactly one configured Clarity script in head',()=>{
  const page=renderLanding(catalog, 'abc123');
  assert.equal(page.split('id="minaco-microsoft-clarity"').length-1, 1);

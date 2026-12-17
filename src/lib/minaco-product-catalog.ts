@@ -71,6 +71,7 @@ const defaultDesktopApiUrl = 'https://desktop-api.minaco.ai';
 export async function loadMinacoProductCatalog(
   fetcher: typeof fetch = fetch,
   desktopApiUrl = process.env.MINACO_DESKTOP_API_URL || defaultDesktopApiUrl,
+  { includeReleases = true } = {},
 ): Promise<MinacoProductCatalog> {
   const base = trustedServiceUrl(desktopApiUrl);
   const [configResult, modelsResult] = await Promise.allSettled([
@@ -86,7 +87,7 @@ export async function loadMinacoProductCatalog(
 
   let release: PublicRelease | null = null;
   let releases: PublicRelease[] = [];
-  if (config && typeof config.releaseManifestUrl === 'string') {
+  if (includeReleases && config && typeof config.releaseManifestUrl === 'string') {
     try {
       releases = publicReleases(await fetchJson(fetcher, trustedPublicUrl(config.releaseManifestUrl)));
       release = releases.find((item) => item.platform === 'darwin-arm64') || releases[0] || null;
@@ -108,6 +109,11 @@ export async function loadMinacoProductCatalog(
       release: release ? 'minaco-desktop-manifest' : 'unavailable',
     },
   };
+}
+
+// Agent and model pages need the directory and rates, but never link to a specific installer.
+export function loadAgentAndModelCatalog(fetcher: typeof fetch = fetch) {
+  return loadMinacoProductCatalog(fetcher, undefined, { includeReleases: false });
 }
 
 async function fetchJson(fetcher: typeof fetch, url: URL): Promise<unknown> {

@@ -1,6 +1,15 @@
 import { agentProfiles, modelProfiles } from './profiles';
-export type GuideSection = { id: string; title: string; paragraphs?: string[]; steps?: { title: string; body: string }[]; bullets?: string[] };
+export type GuideSection = {
+  id: string;
+  title: string;
+  paragraphs?: string[];
+  steps?: { title: string; body: string; prompt?: string }[];
+  bullets?: string[];
+  links?: { label: string; href: string }[];
+};
 export type Guide = { slug: string; title: string; seoTitle: string; description: string; intro: string; sections: GuideSection[]; related: string[] };
+
+export const claudeCodexGuideSlug = 'claude-code-and-codex';
 
 export const guides: Guide[] = [
   {
@@ -22,22 +31,69 @@ export const guides: Guide[] = [
     ], related: ['claude-code-and-codex', 'one-subscription-multiple-agents'],
   },
   {
-    slug: 'claude-code-and-codex', title: 'Claude Code + Codex.',
-    seoTitle: 'Use Claude Code and Codex together in Minaco',
-    description: 'Use Claude Code and Codex in one Minaco conversation. Plan a task, hand over its context, continue in the same workspace, and review the result.',
-    intro: 'Use both agents around the same project. Choose the agent for each stage, then hand over the visible context instead of copying the conversation between separate windows.',
+    slug: claudeCodexGuideSlug,
+    title: 'How to use Claude Code and Codex together',
+    seoTitle: 'How to Use Claude Code and Codex Together',
+    description: 'Plan a pricing toggle in Claude Code, build it with Codex and review it in Minaco. Try the prompts, check the numbers and see what carries over when you switch.',
+    intro: 'Start a conversation with Claude Code, then choose Codex in the same conversation to put the plan into practice. Try it with a single HTML file and two prices you can check by hand.',
     sections: [
-      { id: 'setup', title: 'Get both agents ready', paragraphs: ['Install Minaco on Windows x64 or Mac and connect your Minaco account. Open the Agent settings to install and prepare Claude Code and Codex.', 'For each agent, choose an available Minaco-credit model or a supported personal-account mode. An account connected to one agent does not automatically authorize the other.'] },
-      { id: 'workflow', title: 'Try one continuous project', paragraphs: ['The following is an example workflow, not a benchmark or a claim that one agent is always better at a particular stage. Reverse the order whenever it suits your work.'], steps: [
-        { title: 'Start with a concrete brief', body: 'Open a workspace with Claude Code. Ask for a plan for a small website change: the affected files, acceptance criteria and a sensible way to verify it.' },
-        { title: 'Agree on the plan', body: 'Review the proposal and record the decisions in the conversation or a project file. Resolve any questions before asking another agent to continue.' },
-        { title: 'Switch to Codex', body: 'When the current turn has finished, choose Codex in the Agent selector. Keep the same conversation and workspace.' },
-        { title: 'Continue the implementation', body: 'Ask Codex to implement the agreed change. Minaco passes the relevant conversation context into the new native session; the workspace files remain available.' },
-        { title: 'Review the result', body: 'Ask for the checks performed and any remaining limitations. You can switch back for another review once the turn and approvals are complete.' },
-      ] },
-      { id: 'context', title: 'Make the next instruction count', paragraphs: ['A good continuation names the next action and the acceptance condition: “Implement the approved pricing toggle. Keep the current layout and verify the annual total.”', 'Refer to actual files when the details matter. A file-based specification is easier to check than assuming every earlier sentence is present in the next model’s context.'] },
-      { id: 'billing', title: 'Know which account is funding the turn', paragraphs: ['Supported Minaco-credit turns draw from your Minaco balance. Personal-account turns use the connected provider’s own subscription, quotas and billing.', 'The models, tools and permissions available in Claude Code and Codex can differ. Check the selected agent and account mode before starting a costly or important task.'] },
-      { id: 'limits', title: 'A shared task, native boundaries', paragraphs: ['Minaco carries visible working context, not hidden reasoning, credentials or live processes. The next agent may need a fresh approval or its own app connection.', 'If you need a complete description of the transfer boundary, read the context handoff guide before relying on a long or sensitive conversation.'] },
+      {
+        id: 'setup', title: 'Get both agents ready',
+        paragraphs: [
+          'Install Minaco Desktop on Windows x64 or Mac and connect your Minaco account. Open Agent settings to install Claude Code and Codex. Choose an available model for each agent and complete any sign-in it requests.',
+          'Open an empty folder as your workspace and start a conversation with Claude Code. Keep this folder and conversation open for the whole exercise.',
+        ],
+        links: [
+          { label: 'Claude Code setup', href: '/agents/claude-code' },
+          { label: 'Codex setup', href: '/agents/codex' },
+        ],
+      },
+      {
+        id: 'workflow', title: 'Build a pricing toggle',
+        paragraphs: ['For this example, a fictional plan costs $15 a month with a 10% discount for annual billing. The goal is to switch between the monthly price and the full annual charge.'],
+        steps: [
+          {
+            title: 'Ask Claude Code for a plan',
+            body: 'Send this prompt. Check that the plan includes both billing periods and the discount calculation.',
+            prompt: 'Plan a standalone pricing page in index.html with Monthly and Annual buttons. Start at $15 per month. Annual billing saves 10% over twelve months. Show the total due and its billing period. Give me a plan and three checks. Leave files untouched.',
+          },
+          {
+            title: 'Switch to Codex',
+            body: 'Wait for the turn to finish and resolve any pending approvals. Open the Agent selector in this conversation, choose Codex and select an available model. The prompt below relies on the plan Claude Code just wrote.',
+            prompt: 'Restate the agreed prices and billing periods, then implement the plan in index.html. Use plain HTML, CSS and JavaScript with no external dependencies. Report what you checked and anything I need to verify in a browser.',
+          },
+          {
+            title: 'Ask Claude Code to review the file',
+            body: 'Once Codex finishes, select Claude Code again. Ask it to check the saved file against the original plan.',
+            prompt: 'Read index.html and review the monthly and annual calculations against our plan. Check what happens after switching twice. Report any mismatch and leave the file unchanged.',
+          },
+        ],
+      },
+      {
+        id: 'checks', title: 'Check the result',
+        paragraphs: ['Open index.html in a browser. You can verify the result without a local server.'],
+        bullets: [
+          'On first load, the page shows $15 per month.',
+          'Select Annual. Twelve months cost $180 before the discount. Subtract $18 and the page should show $162 per year.',
+          'Return to Monthly, then choose Annual again. You should see $15 per month and then $162 per year. A lower annual total means the page may be applying the discount twice.',
+        ],
+      },
+      {
+        id: 'context', title: 'What carries over?',
+        paragraphs: [
+          'Both agents can work with the files in your chosen folder. Minaco prepares relevant visible messages and tool activity for the next agent. Long conversations can be shortened, so save important decisions in a project file and name it in the next prompt.',
+          'Each agent keeps its own credentials, permissions and private reasoning. Running processes and pending approvals stay with the original session. If you cannot switch, finish the current turn, resolve approvals and check that the other agent has a working account and model.',
+        ],
+        links: [{ label: 'How to switch agents in Minaco', href: '/guidance#switch-agents' }],
+      },
+      {
+        id: 'billing', title: 'Which account pays?',
+        paragraphs: [
+          'Check the account mode each time you switch. Supported Minaco-funded turns draw from your shared Credit balance. Personal-account turns follow that provider’s subscription, quotas and billing. Connecting one provider does not sign you in to the other.',
+          'The context sent to the next agent can add input tokens. Compare the selected models’ rates and check your usage after the exercise to see what it cost.',
+        ],
+        links: [{ label: 'Compare model rates', href: '/pricing#model-rates' }],
+      },
     ], related: ['agent-context-handoff', 'one-subscription-multiple-agents'],
   },
   {
@@ -61,4 +117,4 @@ export const guides: Guide[] = [
 
 export const featuredAgents = agentProfiles;
 
-export const marketingPaths = ['/qwen4-max', '/models', ...modelProfiles.filter(m => m.id !== 'qwen/qwen4-max').map(m => `/models/${m.slug}`), '/agents', ...featuredAgents.map(a => `/agents/${a.slug}`)];
+export const marketingPaths = ['/qwen4-max', '/models', ...modelProfiles.filter(m => m.id !== 'qwen/qwen4-max').map(m => `/models/${m.slug}`), '/agents', ...featuredAgents.map(a => `/agents/${a.slug}`), `/guides/${claudeCodexGuideSlug}`];

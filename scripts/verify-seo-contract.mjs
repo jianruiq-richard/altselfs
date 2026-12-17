@@ -6,12 +6,19 @@ process.env.MINACO_WEBSITE_PREVIEW = '1';
 const require = createRequire(import.meta.url);
 const { default: config } = require('../next.config.ts');
 const { default: sitemap } = require('../src/app/sitemap.ts');
-const { marketingPaths } = require('../src/lib/marketing/content.ts');
+const { marketingPaths, claudeCodexGuideSlug } = require('../src/lib/marketing/content.ts');
 const { legacyMarketingPaths } = require('../src/lib/legacy-marketing-pages.ts');
 const { jsonLd } = require('../src/lib/marketing/seo.ts');
 const { GET: agents } = require('../src/app/agents/[[...slug]]/route.ts');
 const { GET: guides } = require('../src/app/guides/[[...slug]]/route.ts');
-const urls = sitemap().map(entry => entry.url);
+const entries = sitemap();
+const urls = entries.map(entry => entry.url);
+assert.equal(new Set(urls).size, urls.length, 'Duplicate sitemap entries');
+for (const entry of entries) {
+  if (entry.lastModified) assert.ok(Date.parse(entry.lastModified) <= Date.now(), entry.url);
+}
+const guidePath = '/guides/' + claudeCodexGuideSlug;
+assert.deepEqual(urls.filter(url => url.includes('/guides/')), ['https://minaco.ai' + guidePath]);
 for (const route of marketingPaths) assert.ok(urls.includes('https://minaco.ai' + route));
 for (const route of legacyMarketingPaths) assert.ok(!urls.includes('https://minaco.ai' + route));
 const headers = await config.headers();
@@ -28,22 +35,26 @@ for (const handler of [agents, guides]) {
     assert.equal(response.headers.get('X-Robots-Tag'), 'noindex');
   }
 }
-const guide = await guides(new Request('http://localhost/'), { params: Promise.resolve({ slug: ['agent-context-handoff'] }) });
+const guide = await guides(new Request('http://localhost' + guidePath), { params: Promise.resolve({ slug: [claudeCodexGuideSlug] }) });
 assert.equal(guide.status, 200);
 assert.equal(guide.headers.get('Cache-Control'), 'private, no-store');
-assert.ok((await guide.text()).includes('Switch agents. Keep context.'));
+assert.ok((await guide.text()).includes(`rel="canonical" href="https://minaco.ai${guidePath}"`));
 const payload = { name: '</script><script>alert(1)</script>' };
 const encoded = jsonLd(payload).replace(/^<script[^>]*>/, '').replace(/<\/script>$/, '');
 assert.ok(!encoded.includes('<'));
 assert.deepEqual(JSON.parse(encoded), payload);
-const output = path.resolve(import.meta.dirname, '../../altselfs-seo-review');
-for (const route of ['/', ...marketingPaths]) {
-  const file = path.join(output, route === '/' ? 'index.html' : route.slice(1) + '/index.html');
-  const html = await readFile(file, 'utf8');
-  assert.ok(!html.includes('src="/minaco-analytics.js"'));
-  for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
-    if (/^(https?:|data:|mailto:|#)/.test(href)) continue;
-    await access(path.resolve(path.dirname(file), href.split(/[?#]/)[0]));
+console.log('PASS: sitemap/noindex separation, public-only redirects, 404 routes, private guide responses and JSON-LD escaping.');
+// Preview files are a separate export. Pass its directory to check its links as well.
+if (process.argv[2]) {
+  const output = path.resolve(process.argv[2]);
+  for (const route of ['/', '/guidance', ...marketingPaths]) {
+    const file = path.join(output, route === '/' ? 'index.html' : route.slice(1) + '/index.html');
+    const html = await readFile(file, 'utf8');
+    assert.ok(!html.includes('src="/minaco-analytics.js"'));
+    for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
+      if (/^(https?:|data:|mailto:|#)/.test(href)) continue;
+      await access(path.resolve(path.dirname(file), href.split(/[?#]/)[0]));
+    }
   }
+  console.log('PASS: local preview links.');
 }
-console.log('PASS: sitemap/noindex separation, public-only redirects, 404 routes, private account-bearing responses, JSON-LD escaping and local preview links.');

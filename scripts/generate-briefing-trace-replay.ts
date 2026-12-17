@@ -1,11 +1,26 @@
-import { existsSync, readFileSync, writeFileSync } from 'fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve, sep } from 'node:path';
 
 const inputPath = process.argv[2];
-const outputPath = process.argv[3] || 'public/briefing-trace-replay.html';
 const tracePath = process.argv[4];
 
 if (!inputPath) {
   throw new Error('Usage: tsx scripts/generate-briefing-trace-replay.ts <raw-json-path> [output-html-path] [model-trace-jsonl-path]');
+}
+
+// Replays embed the raw audit, including account and conversation data.
+function replayDestination(requested?: string) {
+  const privateDir = resolve(__dirname, '../outputs/briefing-traces');
+  if (!requested) mkdirSync(privateDir, { recursive: true, mode: 0o700 });
+  const output = requested ? resolve(requested) : join(privateDir, 'briefing-trace-replay.html');
+  const publicDir = realpathSync(resolve(__dirname, '../public'));
+  const parent = realpathSync(dirname(output));
+  const existing = lstatSync(output, { throwIfNoEntry: false });
+  if (parent === publicDir || parent.startsWith(publicDir + sep) ||
+      (existing && (existing.isSymbolicLink() || existing.nlink > 1))) {
+    throw new Error('Choose a private replay file outside public and avoid linked destinations.');
+  }
+  return output;
 }
 
 function asRecord(value: unknown): Record<string, unknown> {
@@ -226,5 +241,6 @@ function renderHtml(data: ReturnType<typeof buildReplayData>) {
 
 const raw = readJson(inputPath);
 const data = buildReplayData(raw);
-writeFileSync(outputPath, renderHtml(data), 'utf8');
+const outputPath = replayDestination(process.argv[3]);
+writeFileSync(outputPath, renderHtml(data), { encoding: 'utf8', mode: 0o600 });
 console.log(`Wrote ${outputPath}`);
